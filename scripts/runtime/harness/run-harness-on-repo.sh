@@ -63,7 +63,11 @@ else
     cd "${REPO_DIR}"
 fi
 
+echo "cloned repo - khasim"
+
 cd "${REPO_DIR}"
+
+echo "changed to repo - khasim"
 
 # ── Get default branch for PR target ─────────────────────────────────────────
 DEFAULT_BRANCH="develop"
@@ -72,10 +76,28 @@ DEFAULT_BRANCH="develop"
 git checkout -b "${BRANCH_NAME}" || git checkout "${BRANCH_NAME}"
 git clean -fdx
 
+echo "created a new branch - khasim"
+
 # ── Configure git identity ────────────────────────────────────────────────────
 git config user.name  "${GIT_AUTHOR_NAME}"
 git config user.email "${GIT_AUTHOR_EMAIL}"
 
+echo "identity setted - khasim"
+
+if [[ "${CHECK_FOR_EXISTING_PR}" == "true" ]]; then
+
+    PR_ALREADY_EXISTS_EXIT_CODE=42
+
+    EXISTING_PR=$(curl -s -u "${BITBUCKET_USER}:${BITBUCKET_API_KEY}" \
+    "https://bitbucket.bitbucket.org/rest/api/1.0/projects/${PROJECT_KEY}/repos/${REPO_SLUG}/pull-requests?title=cruise-code/*&targetProject=${PROJECT_KEY}&targetBranch=${DEFAULT_BRANCH}")
+
+    if echo "${EXISTING_PR}" | jq -e '.values | length > 0' > /dev/null; then
+        echo "WARNING: A PR already exists for branch '${BRANCH_NAME}'" >&2
+        exit "${PR_ALREADY_EXISTS_EXIT_CODE}"
+    fi
+
+    echo "PR check done -> ${EXISTING_PR}"
+fi
 
 # ── Setup skills directory ───────────────────────────────────────────────────
 CURSOR_SKILLS_DIR="${CURSOR_COMMONS_DIR}/cursor-settings/skills"
@@ -190,8 +212,9 @@ EOF
         {
           "id": "${MODEL}",
           "name": "${MODEL}"
-        }
-      ]
+        },
+      ],
+      "stream": true,
     }
   }
 }

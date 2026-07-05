@@ -47,6 +47,11 @@ pipeline {
             choices: ['pi.dev', 'opencode', 'claude'],
             description: 'Coding harness to run.'
         )
+        booleanParam(
+            name: 'CHECK_FOR_EXISTING_PR',
+            defaultValue: true,
+            description: "If true, checks repo with cruise-code PR's."
+        )
     }
 
     environment {
@@ -56,7 +61,8 @@ pipeline {
         DRY_RUN           = "${params.DRY_RUN}"
         AGENT_HARNESS     = "${params.AGENT_HARNESS}"
         ENABLE_DD_METRICS = "${params.ENABLE_DD_METRICS}"
-        DD_SITE           = "datadoghq.com"
+        DD_SITE           = 'datadoghq.com'
+        CHECK_FOR_EXISTING_PR = "${params.CHECK_FOR_EXISTING_PR}"
     }
 
     stages {
@@ -74,7 +80,7 @@ pipeline {
                     echo "Goal    : ${params.GOAL}"
                     echo "Dry run : ${params.DRY_RUN}"
                     if (!['claude', 'opencode', 'pi.dev'].contains(params.AGENT_HARNESS)) {
-                        error("AGENT_HARNESS must be one of: claude, opencode, pi.dev")
+                        error('AGENT_HARNESS must be one of: claude, opencode, pi.dev')
                     }
                     echo "Harness : ${params.AGENT_HARNESS}"
                 }
@@ -196,8 +202,26 @@ pipeline {
                                                 for (repo in repoList) {
                                                     repo = repo.trim()
                                                     if (!repo) continue
+
                                                     echo ">>> Processing repo: ${repo}"
-                                                    sh "scripts/runtime/harness/run-harness-on-repo.sh '${env.BITBUCKET_PROJECT}' '${repo}'"
+
+                                                    final int PR_ALREADY_EXISTS_EXIT_CODE = 42
+
+                                                    int status = sh(
+                                                            script: "scripts/runtime/harness/run-harness-on-repo.sh '${env.BITBUCKET_PROJECT}' '${repo}'",
+                                                            returnStatus: true
+                                                        )
+                                                    
+                                                    echo "status returned ${status}"
+
+                                                    if (env.CHECK_FOR_EXISTING_PR && status == PR_ALREADY_EXISTS_EXIT_CODE) {
+                                                        echo "PR already exists. Skipping ${repo}."
+                                                        continue
+                                                    }
+
+                                                    if (status != 0) {
+                                                        error("Harness failed with exit code ${status}")
+                                                    }            
                                                 }
                                             }
                                         } finally {
@@ -253,7 +277,7 @@ pipeline {
                             '''
                         }
                     } else {
-                        echo "Datadog export disabled for this build (ENABLE_DD_METRICS=false)."
+                        echo 'Datadog export disabled for this build (ENABLE_DD_METRICS=false).'
                     }
                 }
                 script {

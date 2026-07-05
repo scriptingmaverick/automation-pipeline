@@ -29,7 +29,7 @@ PAGE_LIMIT=100
 
 while true; do
     RESPONSE=$(curl -sf \
-        -H "Authorization: Bearer ${BITBUCKET_API_KEY}" \
+        -H "Authorization: Bearer ${CRUISE_CODE_BITBUCKET_API_KEY}" \
         -H "Accept: application/json" \
         "${API_BASE}/projects/${PROJECT_KEY}/repos?start=${PAGE_START}&limit=${PAGE_LIMIT}")
 

@@ -146,7 +146,7 @@ pipeline {
             steps {
                 container('coding-agent') {
                     withCredentials([
-                        usernamePassword(credentialsId: 'BITBUCKET_API_KEY', usernameVariable: 'BITBUCKET_USER', passwordVariable: 'BITBUCKET_API_KEY')
+                        usernamePassword(credentialsId: 'CRUISE_CODE_BITBUCKET_API_KEY', usernameVariable: 'BITBUCKET_USER', passwordVariable: 'BITBUCKET_API_KEY')
                     ]) {
                         sh 'scripts/runtime/harness/setup.sh'
                     }
@@ -158,7 +158,7 @@ pipeline {
             steps {
                 container('coding-agent') {
                     withCredentials([
-                        usernamePassword(credentialsId: 'BITBUCKET_API_KEY', usernameVariable: 'BITBUCKET_USER', passwordVariable: 'BITBUCKET_API_KEY')
+                        usernamePassword(credentialsId: 'CRUISE_CODE_BITBUCKET_API_KEY', usernameVariable: 'BITBUCKET_USER', passwordVariable: 'BITBUCKET_API_KEY')
                     ]) {
                         script {
                             def repos = sh(
@@ -188,7 +188,7 @@ pipeline {
                                     script {
                                         try {
                                             withCredentials([
-                                                usernamePassword(credentialsId: 'BITBUCKET_API_KEY', usernameVariable: 'BITBUCKET_USER',  passwordVariable: 'BITBUCKET_API_KEY'),
+                                                usernamePassword(credentialsId: 'CRUISE_CODE_BITBUCKET_API_KEY', usernameVariable: 'BITBUCKET_USER',  passwordVariable: 'BITBUCKET_API_KEY'),
                                                 string(credentialsId: 'JIRA_API_TOKEN', variable: 'JIRA_API_TOKEN'),
                                                 string(credentialsId: 'SONAR_AUTH_TOKEN', variable: 'SONAR_AUTH_TOKEN')
                                             ]) {

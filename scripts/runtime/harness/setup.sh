@@ -97,8 +97,8 @@ mkdir -p "$(dirname "${CURSOR_COMMONS_DIR}")"
 
 CLONE_URL="${CURSOR_COMMONS_REPO}"
 # Inject API key into clone URL if BITBUCKET_API_KEY is set
-if [[ -n "${BITBUCKET_API_KEY:-}" ]]; then
-    CLONE_URL=$(echo "${CURSOR_COMMONS_REPO}" | sed "s|https://|https://${BITBUCKET_USER}:${BITBUCKET_API_KEY}@|")
+if [[ -n "${CRUISE_CODE_BITBUCKET_API_KEY:-}" ]]; then
+    CLONE_URL=$(echo "${CURSOR_COMMONS_REPO}" | sed "s|https://|https://${BITBUCKET_USER}:${CRUISE_CODE_BITBUCKET_API_KEY}@|")
 fi
 
 if [[ -d "${CURSOR_COMMONS_DIR}/.git" ]]; then

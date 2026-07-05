@@ -46,7 +46,7 @@ BRANCH_NAME="${AGENT_BRANCH_PREFIX}/$(date +%Y%m%d)-${GOAL_SLUG}"
 
 # ── Clone repo ────────────────────────────────────────────────────────────────
 CLONE_URL=$(echo "${BITBUCKET_URL}/scm/${PROJECT_KEY}/${REPO_SLUG}.git" | \
-    sed "s|https://|https://${BITBUCKET_USER}:${BITBUCKET_API_KEY}@|")
+    sed "s|https://|https://${BITBUCKET_USER}:${CRUISE_CODE_BITBUCKET_API_KEY}@|")
 
 REPO_DIR="/workspace/repos/${PROJECT_KEY}/${REPO_SLUG}"
 mkdir -p "${REPO_DIR}"
@@ -122,7 +122,7 @@ echo "Skills dirs: ${CURSOR_SKILLS_DIR}, ${LOCAL_SKILLS_DIR}"
 echo "Logs dir   : ${LOGS_DIR}"
 echo "--------------------------------------------"
 
-export BITBUCKET_TOKEN="${BITBUCKET_API_KEY}"
+export BITBUCKET_TOKEN="${CRUISE_CODE_BITBUCKET_API_KEY}"
 export JIRA_API_TOKEN="${JIRA_API_TOKEN:-}"
 export SONARQUBE_TOKEN="${SONAR_AUTH_TOKEN:-}"
 export ADDITIONAL_PROMPTS=$(cat <<EOF
@@ -254,7 +254,7 @@ PR_DESCRIPTION="**Automated change by Coding Agent**
 **Repo:** ${REPO_SLUG}
 "
 
-PR_RESULT=$(curl -sf -u "${BITBUCKET_USER}:${BITBUCKET_API_KEY}" \
+PR_RESULT=$(curl -sf -u "${BITBUCKET_USER}:${CRUISE_CODE_BITBUCKET_API_KEY}" \
     -X POST \
     -H "Content-Type: application/json" \
     "${BITBUCKET_URL}/rest/api/1.0/projects/${PROJECT_KEY}/repos/${REPO_SLUG}/pull-requests" \
